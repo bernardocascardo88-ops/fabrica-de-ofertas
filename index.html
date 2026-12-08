@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de Ofertas · 7 agentes de IA tocando a sua operação low ticket</title>
+<meta name="description" content="Você diz o que quer vender. 7 agentes de IA acham a oferta, criam o produto, escrevem a copy, montam o funil, os criativos e a campanha, dentro do seu Claude.">
+<meta property="og:title" content="Fábrica de Ofertas · 7 agentes de IA no seu Claude">
+<meta property="og:description" content="Da oferta validada à campanha montada. Você revisa e aprova.">
+<meta property="og:image" content="midia/capa.jpg">
+<meta name="theme-color" content="#0B0D12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fundo: #0B0D12; --sup: #131722; --sup2: #1A1F2D; --linha: #272D3F;
+    --laranja: #FF7A1A; --laranja2: #FF9A4D; --amarelo: #FFC53D;
+    --texto: #F4F1EA; --suave: #A4ABBD; --apagado: #6B7388; --ok: #5BD68A;
+    --titulo: 'Sora', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    --corpo: 'Manrope', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--corpo); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img, video { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .dentro { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .estreita { max-width: 760px; }
+  section { padding: 64px 0; position: relative; }
+  h1, h2, h3 { font-family: var(--titulo); margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+  h1 { font-size: clamp(36px, 9.6vw, 68px); font-weight: 800; line-height: 1.02; }
+  h2 { font-size: clamp(28px, 7vw, 46px); font-weight: 800; line-height: 1.06; }
+  h3 { font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; }
+  .lar { color: var(--laranja); }
+  .tag { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--laranja); }
+  .lead { font-size: clamp(17px, 4.4vw, 20px); color: var(--suave); max-width: 620px; }
+  .cabeca { margin-bottom: 34px; }
+  .cabeca .tag { display: block; margin-bottom: 14px; }
+  .cabeca .lead { margin-top: 14px; }
+
+  /* botão */
+  .botao { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; text-decoration: none; background: linear-gradient(180deg, #FF8B33, #FF6F0A); color: #160E05; font-family: var(--titulo); font-weight: 800; font-size: 18px; padding: 19px 26px; border-radius: 16px; border: 0; cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 14px 40px -10px rgba(255,122,26,.65); transition: transform .15s, box-shadow .15s, filter .15s; }
+  .botao:hover { filter: brightness(1.07); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 20px 50px -10px rgba(255,122,26,.8); }
+  .botao:active { transform: translateY(1px); }
+  .botao svg { width: 20px; height: 20px; flex: none; }
+  .botao:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; }
+  .sob { font-size: 14px; color: var(--apagado); margin-top: 12px; text-align: center; }
+
+  /* fundo técnico */
+  .grade { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 75%); }
+  .brilho { position: absolute; pointer-events: none; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, rgba(255,122,26,.28), transparent 62%); filter: blur(10px); }
+
+  /* topo */
+  .topo { position: relative; z-index: 2; padding: 20px 0 0; }
+  .topo .dentro { display: flex; align-items: center; justify-content: space-between; }
+  .marca { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-family: var(--titulo); font-weight: 800; font-size: 15px; letter-spacing: .02em; text-decoration: none; }
+  .marca i { width: 30px; height: 30px; border-radius: 9px; background: var(--laranja); display: grid; place-items: center; }
+  .marca i svg { width: 18px; height: 18px; }
+  .online { white-space: nowrap; font-family: var(--mono); font-size: 11px; color: var(--suave); display: flex; align-items: center; gap: 8px; letter-spacing: .06em; }
+  .online::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(91,214,138,.6); animation: pulso 2s infinite; }
+  @media (max-width: 420px) { .marca { font-size: 13.5px; gap: 8px; } .marca i { width: 28px; height: 28px; } .online { font-size: 10px; letter-spacing: .03em; gap: 6px; } }
+  @keyframes pulso { 70% { box-shadow: 0 0 0 9px rgba(91,214,138,0); } 100% { box-shadow: 0 0 0 0 rgba(91,214,138,0); } }
+
+  /* hero */
+  .hero { padding: 40px 0 0; overflow: hidden; }
+  .hero .brilho { top: -260px; right: -220px; }
+  .hero-grade { position: relative; z-index: 1; display: flex; flex-direction: column; }
+  .hero-grade > .texto { display: contents; }
+  .hero-grade .chip { order: 1; align-self: flex-start; }
+  .hero-grade h1 { order: 2; }
+  .hero-grade .palco { order: 3; margin: 28px 0 4px; }
+  .hero-grade .lead { order: 4; }
+  .hero-grade .cta { order: 5; width: 100%; }
+  .hero-grade .pontos { order: 6; }
+  .palco[data-sem-video]:not(:has(img)) { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--amarelo); background: rgba(255,197,61,.08); border: 1px solid rgba(255,197,61,.25); border-radius: 999px; padding: 8px 14px; margin-bottom: 20px; }
+  .hero .lead { margin: 20px 0 28px; }
+  .hero .cta { max-width: 430px; }
+  .hero .sob { text-align: left; }
+  .pontos { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; max-width: 520px; }
+  .pontos li { font-size: 14.5px; color: var(--suave); padding-left: 24px; position: relative; }
+  .pontos li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 11px; height: 6px; border-left: 2.5px solid var(--laranja); border-bottom: 2.5px solid var(--laranja); transform: rotate(-45deg); }
+
+  .palco { position: relative; display: grid; place-items: center; }
+  .telefone { position: relative; width: min(310px, 80vw); aspect-ratio: 9 / 16; background: #000; border-radius: 34px; border: 7px solid #20263A; box-shadow: 0 0 0 1px #000, 0 40px 90px rgba(0,0,0,.6), 0 0 120px -20px rgba(255,122,26,.55); overflow: hidden; }
+  .telefone video { width: 100%; height: 100%; object-fit: cover; }
+  .palco[data-sem-video] .telefone { display: none; }
+  .time-img { display: none; width: 100%; max-width: 560px; filter: drop-shadow(0 30px 60px rgba(0,0,0,.6)); }
+  .palco[data-sem-video] .time-img { display: block; }
+
+  /* esteira de palavras */
+  .faixa { margin-top: 54px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); background: #0E1118; overflow: hidden; position: relative; z-index: 1; }
+  .faixa .trilho { display: flex; width: max-content; animation: corre 36s linear infinite; }
+  .faixa span { font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); padding: 16px 0; white-space: nowrap; }
+  .faixa span::after { content: "▸▸"; color: var(--laranja); margin: 0 22px; letter-spacing: 0; }
+  @keyframes corre { to { transform: translateX(-50%); } }
+
+  /* agentes */
+  .agentes { display: grid; gap: 16px; }
+  .ag { position: relative; background: linear-gradient(180deg, var(--sup2), var(--sup)); border: 1px solid var(--linha); border-radius: 22px; padding: 20px; overflow: hidden; transition: border-color .4s, transform .4s, box-shadow .4s; }
+  .ag::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--laranja), transparent); opacity: 0; transition: opacity .4s; }
+  .ag.ativo { border-color: rgba(255,122,26,.7); box-shadow: 0 24px 60px -24px rgba(255,122,26,.55); transform: translateY(-4px); }
+  .ag.ativo::before { opacity: 1; }
+  .ag .foto { position: relative; aspect-ratio: 5 / 4; border-radius: 16px; margin-bottom: 18px; background: radial-gradient(circle at 50% 70%, rgba(255,122,26,.3), transparent 62%), #0E1118; border: 1px solid var(--linha); display: grid; place-items: center; overflow: hidden; }
+  .ag .foto img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; position: relative; z-index: 1; }
+  .ag .foto .num { position: absolute; font-family: var(--titulo); font-weight: 800; font-size: 120px; line-height: 1; color: transparent; -webkit-text-stroke: 2px rgba(255,122,26,.35); }
+  .ag .id { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 699px) {
+    .ag:not(.selo) { display: grid; grid-template-columns: 104px 1fr; column-gap: 16px; align-items: center; padding: 16px; }
+    .ag:not(.selo) .foto { grid-row: 1 / span 2; margin-bottom: 0; aspect-ratio: 1; border-radius: 14px; }
+    .ag:not(.selo) .foto .num { font-size: 58px; -webkit-text-stroke-width: 1.5px; }
+    .ag:not(.selo) .id { align-self: end; margin-bottom: 6px; }
+    .ag:not(.selo) h3 { align-self: start; font-size: 19px; }
+    .ag:not(.selo) p, .ag:not(.selo) .sai { grid-column: 1 / -1; }
+    .ag:not(.selo) p { margin: 14px 0 14px; }
+    .agentes .ag.selo { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 16px; padding: 18px 16px; }
+    .agentes .ag.selo .carimbo { width: 60px; height: 60px; margin-bottom: 0; }
+    .agentes .ag.selo .carimbo svg { width: 30px; height: 30px; }
+    .agentes .ag.selo .id { margin-bottom: 0; }
+    .agentes .ag.selo h3, .agentes .ag.selo p { flex-basis: 100%; }
+    .agentes .ag.selo h3 { margin-top: 14px; }
+    .agentes .ag.selo p { margin-bottom: 0; }
+  }
+  .ag .id b { font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; color: var(--apagado); }
+  .ag .id span { font-family: var(--mono); font-weight: 700; font-size: 11.5px; letter-spacing: .12em; color: #160E05; background: var(--laranja); border-radius: 6px; padding: 3px 8px; }
+  .ag p { color: var(--suave); font-size: 15.5px; margin: 8px 0 16px; }
+  .ag .sai { font-family: var(--mono); font-size: 12px; color: var(--amarelo); display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--linha); }
+  .ag .sai::before { content: "→"; color: var(--laranja); font-weight: 700; }
+  .ag.selo { background: repeating-linear-gradient(135deg, rgba(255,197,61,.05) 0 14px, transparent 14px 28px), var(--sup); border-color: rgba(255,197,61,.35); display: flex; flex-direction: column; justify-content: center; }
+  .ag.selo .id span { background: var(--amarelo); }
+  .ag.selo .carimbo { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--amarelo); display: grid; place-items: center; margin-bottom: 18px; transform: rotate(-8deg); }
+  .ag.selo .carimbo svg { width: 38px; height: 38px; }
+
+  /* demonstração */
+  .demo-grade { display: grid; gap: 34px; align-items: center; }
+  .painel { background: #0E1118; border: 1px solid var(--linha); border-radius: 22px; overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.02) inset; }
+  .painel .barra { display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--linha); font-family: var(--mono); font-size: 12px; color: var(--apagado); }
+  .painel .barra i { width: 10px; height: 10px; border-radius: 50%; background: #2F364A; }
+  .painel .barra span { margin-left: 6px; }
+  .painel .corpo { padding: 18px 16px 20px; }
+  .fala { margin-left: auto; max-width: 88%; background: var(--laranja); color: #160E05; font-weight: 700; font-size: 15px; border-radius: 16px 16px 4px 16px; padding: 12px 15px; min-height: 46px; }
+  .fala .cursor { display: inline-block; width: 2px; height: 17px; background: #160E05; vertical-align: -3px; margin-left: 2px; animation: pisca 1s steps(2) infinite; }
+  @keyframes pisca { 50% { opacity: 0; } }
+  .linhas { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+  .linhas li { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; padding: 9px 11px; border-radius: 11px; border: 1px solid transparent; font-size: 14px; color: var(--apagado); transition: all .25s; }
+  .linhas li b { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+  .linhas li em { font-style: normal; font-family: var(--mono); font-size: 11px; opacity: 0; transition: opacity .25s; }
+  .linhas li.rodando { color: var(--amarelo); border-color: rgba(255,197,61,.3); background: rgba(255,197,61,.06); }
+  .linhas li.rodando em { opacity: 1; }
+  .linhas li.feito { color: var(--texto); }
+  .linhas li.feito b { color: var(--laranja); }
+  .linhas li.feito em { opacity: 1; color: var(--ok); }
+  .pronto { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(91,214,138,.1); border: 1px solid rgba(91,214,138,.3); color: var(--ok); font-weight: 700; font-size: 14.5px; opacity: 0; transform: translateY(6px); transition: all .35s; }
+  .pronto.on { opacity: 1; transform: none; }
+
+  /* saída real do Spy */
+  .saida-grade { display: grid; gap: 22px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { background: var(--sup); border: 1px solid var(--linha); border-radius: 18px; padding: 18px; }
+  .stat b { display: block; font-family: var(--titulo); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.02em; color: var(--laranja); margin-bottom: 8px; }
+  .stat span { font-size: 14px; color: var(--suave); line-height: 1.35; display: block; }
+  .brecha { margin-top: 12px; border-radius: 18px; border: 1px solid rgba(255,197,61,.3); background: rgba(255,197,61,.06); padding: 18px; }
+  .brecha .tag { color: var(--amarelo); display: block; margin-bottom: 8px; }
+  .brecha p { margin: 0; font-size: 16px; }
+  .brecha small { display: block; margin-top: 10px; color: var(--suave); font-size: 14px; }
+  .rk { list-style: none; margin: 0; padding: 6px 16px 14px; }
+  .rk li { display: grid; grid-template-columns: 26px 1fr 52px; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--linha); }
+  .rk li:last-child { border-bottom: 0; }
+  .rk .pos { font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--apagado); }
+  .rk .nome { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
+  .rk .nome i { font-style: normal; font-weight: 400; font-size: 13px; color: var(--apagado); white-space: nowrap; }
+  .rk .barra-n { height: 6px; border-radius: 3px; background: #1E2433; margin: 8px 0 7px; overflow: hidden; }
+  .rk .barra-n u { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #FF6F0A, var(--amarelo)); transition: width 1s cubic-bezier(.2,.7,.2,1); }
+  .rk .meta { font-family: var(--mono); font-size: 11px; color: var(--suave); letter-spacing: .02em; }
+  .rk .nota { font-family: var(--titulo); font-weight: 800; font-size: 20px; text-align: right; }
+  .rk li:first-child .nota { color: var(--laranja); }
+  .nota-rodape { padding: 12px 16px; border-top: 1px solid var(--linha); font-size: 12.5px; color: var(--apagado); }
+
+  /* comparação */
+  .versus { display: grid; gap: 14px; }
+  .lado { border-radius: 22px; padding: 24px 22px; border: 1px solid var(--linha); background: var(--sup); }
+  .lado.b { border-color: rgba(255,122,26,.6); background: linear-gradient(180deg, rgba(255,122,26,.1), var(--sup) 60%); }
+  .lado h3 { margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .lado.a h3 { color: var(--suave); }
+  .lado ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; }
+  .lado li { padding-left: 28px; position: relative; font-size: 16px; }
+  .lado.a li { color: var(--apagado); }
+  .lado.a li::before { content: ""; position: absolute; left: 3px; top: 11px; width: 13px; height: 2.5px; background: #4B5368; border-radius: 2px; }
+  .lado.b li::before { content: ""; position: absolute; left: 3px; top: 7px; width: 12px; height: 6px; border-left: 3px solid var(--laranja); border-bottom: 3px solid var(--laranja); transform: rotate(-45deg); }
+
+  /* passos */
+  .passos { display: grid; gap: 14px; counter-reset: p; }
+  .passo { counter-increment: p; background: var(--sup); border: 1px solid var(--linha); border-radius: 20px; padding: 22px; position: relative; }
+  .passo::before { content: "0" counter(p); font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--laranja); letter-spacing: .1em; display: block; margin-bottom: 12px; }
+  .passo p { color: var(--suave); font-size: 15.5px; margin: 8px 0 0; }
+
+  /* oferta */
+  .oferta { overflow: hidden; }
+  .oferta .brilho { left: 50%; top: 40px; transform: translateX(-50%); width: 900px; height: 900px; opacity: .8; }
+  .caixa { position: relative; z-index: 1; background: linear-gradient(180deg, #1C2233, #131722); border: 1px solid rgba(255,122,26,.65); border-radius: 28px; padding: 30px 22px; box-shadow: 0 50px 120px -40px rgba(255,122,26,.5); }
+  .caixa h2 { margin: 10px 0 6px; }
+  .itens { list-style: none; padding: 0; margin: 22px 0 26px; }
+  .itens li { padding: 13px 0 13px 34px; border-bottom: 1px solid var(--linha); position: relative; font-weight: 700; }
+  .itens li::before { content: ""; position: absolute; left: 4px; top: 21px; width: 13px; height: 7px; border-left: 3px solid var(--laranja); border-bottom: 3px solid var(--laranja); transform: rotate(-45deg); }
+  .itens li small { display: block; color: var(--suave); font-size: 14.5px; font-weight: 400; }
+  .preco { text-align: center; margin: 0 0 22px; }
+  .preco .de { color: var(--apagado); text-decoration: line-through; font-size: 17px; }
+  .preco .por { font-family: var(--titulo); font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: -.03em; }
+  .preco .por small { font-size: 28px; vertical-align: top; position: relative; top: 12px; margin-right: 6px; color: var(--suave); letter-spacing: 0; }
+  .preco .cond { font-size: 15px; color: var(--suave); margin-top: 8px; }
+  .req { margin-top: 20px; font-size: 14px; color: var(--suave); border-top: 1px dashed var(--linha); padding-top: 16px; }
+  .req b { color: var(--texto); }
+
+  .duas { display: grid; gap: 14px; }
+  details { background: var(--sup); border: 1px solid var(--linha); border-radius: 16px; padding: 18px 20px; margin-bottom: 10px; }
+  summary { font-family: var(--titulo); font-weight: 700; cursor: pointer; list-style: none; padding-right: 30px; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 0; top: -4px; font-size: 26px; color: var(--laranja); font-weight: 400; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 10px 0 0; color: var(--suave); }
+
+  .fim { text-align: center; }
+  .fim-time { width: min(520px, 100%); margin: 0 auto -6px; filter: drop-shadow(0 30px 50px rgba(0,0,0,.6)); }
+  .fim .lead { margin: 16px auto 28px; }
+  .fim .cta { max-width: 430px; margin: 0 auto; }
+  footer { padding: 34px 0 50px; font-size: 13px; color: var(--apagado); text-align: center; border-top: 1px solid var(--linha); }
+  footer p { margin-bottom: 8px; }
+
+  /* entrada suave */
+  .sobe { opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s; }
+  .sobe.visto { opacity: 1; transform: none; }
+
+  @media (min-width: 700px) {
+    .agentes { grid-template-columns: 1fr 1fr; }
+    .passos { grid-template-columns: 1fr 1fr; }
+    .versus, .duas { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1000px) {
+    section { padding: 100px 0; }
+    .hero { padding-top: 64px; }
+    .hero-grade { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 56px; }
+    .hero-grade > .texto { display: block; }
+    .hero-grade .palco { margin: 0; }
+    .hero-grade .cta { width: auto; }
+    .agentes { grid-template-columns: repeat(4, 1fr); }
+    .passos { grid-template-columns: repeat(4, 1fr); }
+    .demo-grade { grid-template-columns: .9fr 1.1fr; gap: 64px; }
+    .saida-grade { grid-template-columns: .85fr 1.15fr; gap: 40px; align-items: start; }
+    .caixa { padding: 48px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+    .itens { margin-bottom: 0; }
+    .cabeca { margin-bottom: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .faixa .trilho, .online::before, .fala .cursor { animation: none; }
+    .sobe { opacity: 1; transform: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="dentro">
+    <a class="marca" href="#"><i><svg viewBox="0 0 24 24" fill="none" stroke="#160E05" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9l6 4V9l6 4V4h6v16z"/></svg></i>FÁBRICA DE OFERTAS</a>
+    <div class="online">7 AGENTES ONLINE</div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="grade"></div><div class="brilho"></div>
+  <div class="dentro hero-grade">
+    <div class="texto">
+      <div class="chip">IA para low ticket · no seu Claude</div>
+      <h1>Sua operação low ticket, tocada por <span class="lar">7 agentes de IA</span></h1>
+      <p class="lead">Você diz o que quer vender. Eles acham a oferta que já roda, criam o produto, escrevem a copy, montam o funil, os criativos e a campanha. Você revisa e aprova.</p>
+      <div class="cta">
+        <a class="botao" href="#oferta"><span>Quero meus 7 agentes · R$&nbsp;<span class="v-preco">97</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="sob">Pagamento único · Pix ou cartão · acesso imediato</p>
+      </div>
+      <ul class="pontos">
+        <li>Ofertas que já estão rodando</li>
+        <li>Produto digital e copy</li>
+        <li>Página e checkout</li>
+        <li>Criativos e campanha</li>
+      </ul>
+    </div>
+    <div class="palco" id="palco">
+      <div class="telefone"><video controls playsinline preload="metadata" poster="midia/capa.jpg"><source src="midia/vsl.mp4" type="video/mp4"></video></div>
+      <img class="time-img" src="midia/time.png" alt="Os 7 agentes da Fábrica de Ofertas" onerror="this.remove()">
+    </div>
+  </div>
+  <div class="faixa" aria-hidden="true"><div class="trilho" id="trilho"></div></div>
+</section>
+
+<!-- OS AGENTES -->
+<section id="agentes">
+  <div class="dentro">
+    <div class="cabeca sobe">
+      <span class="tag">// O time</span>
+      <h2>Sete especialistas.<br>Uma linha de produção.</h2>
+      <p class="lead">Cada agente faz uma função e passa o trabalho para o próximo. O que levaria semanas de copywriter, designer e gestor de tráfego sai de uma conversa.</p>
+    </div>
+    <div class="agentes" id="lista-agentes">
+      <article class="ag sobe"><div class="foto"><span class="num">01</span><img src="midia/personagens/ag-01-spy.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-01</b><span>SPY</span></div><h3>Encontra o que já está vendendo</h3><p>Rastreia os anúncios ativos do seu nicho, pontua as ofertas por sinais de escala e abre as campeãs: promessa, funil, preço e a brecha que elas deixam.</p><div class="sai">ofertas validadas + raio-x</div></article>
+      <article class="ag sobe"><div class="foto"><span class="num">02</span><img src="midia/personagens/ag-02-oferta.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-02</b><span>OFERTA</span></div><h3>Desenha a sua oferta</h3><p>Nome, promessa, preço, order bumps e ângulos de venda, em cima da brecha que o Spy encontrou. Você aprova antes de qualquer coisa ser produzida.</p><div class="sai">oferta pronta para aprovar</div></article>
+      <article class="ag sobe"><div class="foto"><span class="num">03</span><img src="midia/personagens/ag-03-produto.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-03</b><span>PRODUTO</span></div><h3>Cria o produto digital</h3><p>Escreve o e-book, guia ou apostila e os order bumps, diagrama e entrega em PDF. Já tem o seu produto? Ele trabalha a partir dele.</p><div class="sai">produto em PDF</div></article>
+      <article class="ag sobe"><div class="foto"><span class="num">04</span><img src="midia/personagens/ag-04-copy.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-04</b><span>COPY</span></div><h3>Escreve tudo o que vende</h3><p>Página de vendas, anúncios por ângulo, roteiro de vídeo e mensagens de recuperação de carrinho, no tom da oferta.</p><div class="sai">copy completa</div></article>
+      <article class="ag sobe"><div class="foto"><span class="num">05</span><img src="midia/personagens/ag-05-funil.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-05</b><span>FUNIL</span></div><h3>Monta página e checkout</h3><p>Página de vendas feita para celular, com pixel e UTMs, e o checkout com order bumps preparado campo a campo.</p><div class="sai">página + checkout</div></article>
+      <article class="ag sobe"><div class="foto"><span class="num">06</span><img src="midia/personagens/ag-06-criativos.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-06</b><span>CRIATIVOS</span></div><h3>Produz os anúncios</h3><p>Criativos estáticos prontos para subir e roteiros de vídeo cena a cena, em quantidade para testar ganchos diferentes.</p><div class="sai">lote de criativos</div></article>
+      <article class="ag sobe"><div class="foto"><span class="num">07</span><img src="midia/personagens/ag-07-trafego.png" alt="" onerror="this.remove()"></div><div class="id"><b>AG-07</b><span>TRÁFEGO</span></div><h3>Estrutura a campanha</h3><p>Campanhas, conjuntos, textos e UTMs prontos para colar, com a regra de quando pausar e quando escalar.</p><div class="sai">campanha montada</div></article>
+      <article class="ag selo sobe"><div class="carimbo"><svg viewBox="0 0 24 24" fill="none" stroke="#FFC53D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="id"><b>FINAL</b><span>COMPLIANCE</span></div><h3>Nada sai sem revisão</h3><p>Antes de você gastar um real, tudo passa por uma checagem: promessa que derruba conta, número que não bate, política da Meta.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- DEMONSTRAÇÃO -->
+<section style="background: linear-gradient(180deg, transparent, #0E1118 30%, #0E1118 70%, transparent);">
+  <div class="dentro demo-grade">
+    <div class="sobe">
+      <span class="tag">// Na prática</span>
+      <h2 style="margin:14px 0 16px">Um pedido liga o time inteiro</h2>
+      <p class="lead">Você escreve o que quer vender, do jeito que falaria com uma pessoa. Os agentes entram em sequência, e você acompanha cada etapa sendo concluída.</p>
+      <p style="margin-top:18px; color: var(--suave)">Mudou de ideia sobre preço, nome ou público? Fala no chat e o agente daquela função refaz.</p>
+    </div>
+    <div class="painel sobe" aria-label="Demonstração do time trabalhando">
+      <div class="barra"><i></i><i></i><i></i><span>Claude · Fábrica de Ofertas</span></div>
+      <div class="corpo">
+        <div class="fala"><span id="digitado"></span><span class="cursor" id="cursor"></span></div>
+        <ul class="linhas" id="linhas">
+          <li><b>AG-01</b><span>Spy</span><em>ofertas validadas</em></li>
+          <li><b>AG-02</b><span>Oferta</span><em>oferta desenhada</em></li>
+          <li><b>AG-03</b><span>Produto</span><em>produto em PDF</em></li>
+          <li><b>AG-04</b><span>Copy</span><em>copy completa</em></li>
+          <li><b>AG-05</b><span>Funil</span><em>página + checkout</em></li>
+          <li><b>AG-06</b><span>Criativos</span><em>lote de criativos</em></li>
+          <li><b>AG-07</b><span>Tráfego</span><em>campanha montada</em></li>
+        </ul>
+        <div class="pronto" id="pronto">Oferta montada. Aguardando o seu ok.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAÍDA REAL -->
+<section style="padding-top:20px">
+  <div class="dentro">
+    <div class="cabeca sobe">
+      <span class="tag">// Saída real · AG-01 Spy</span>
+      <h2>O que o Spy trouxe<br>em uma rodada</h2>
+      <p class="lead">Nicho testado: receitas para airfryer. Coleta feita em 07/12/2026 na Biblioteca de Anúncios da Meta. Os nomes das ofertas foram ocultados aqui.</p>
+    </div>
+    <div class="saida-grade">
+      <div class="sobe">
+        <div class="stats">
+          <div class="stat"><b>17</b><span>ofertas ativas encontradas e ranqueadas</span></div>
+          <div class="stat"><b>389</b><span>dias no ar: a operação mais antiga do nicho</span></div>
+          <div class="stat"><b>8</b><span>destinos novos anunciando nos últimos 7 dias</span></div>
+          <div class="stat"><b style="font-size:25px; white-space:nowrap; padding-top:7px">R$ 10 a 38</b><span>faixa de preço das páginas abertas</span></div>
+        </div>
+        <div class="brecha">
+          <span class="tag">A brecha, segundo o agente</span>
+          <p>Não há espaço em preço nem em quantidade. O espaço está em mostrar o produto por dentro na página, coisa que nenhuma das campeãs faz.</p>
+          <small>Quando não existe brecha clara, ele também diz. Melhor saber antes de produzir.</small>
+        </div>
+      </div>
+      <div class="painel sobe" id="ranking">
+        <div class="barra"><i></i><i></i><i></i><span>ranking · nota de 0 a 100</span></div>
+        <ol class="rk">
+          <li><span class="pos">#1</span><div><div class="nome">Oferta A <i>R$ 10 a 18</i></div><div class="barra-n"><u data-n="85.7"></u></div><div class="meta">37 anúncios ativos · 151 dias no ar</div></div><span class="nota">85,7</span></li>
+          <li><span class="pos">#2</span><div><div class="nome">Oferta B <i>R$ 29,84</i></div><div class="barra-n"><u data-n="78.2"></u></div><div class="meta">~150 anúncios ativos · 389 dias no ar</div></div><span class="nota">78,2</span></li>
+          <li><span class="pos">#3</span><div><div class="nome">Oferta C <i>R$ 16 a 37,90</i></div><div class="barra-n"><u data-n="52.6"></u></div><div class="meta">12 anúncios ativos · 96 dias no ar</div></div><span class="nota">52,6</span></li>
+          <li><span class="pos">#4</span><div><div class="nome">Oferta D <i>R$ 19</i></div><div class="barra-n"><u data-n="41.8"></u></div><div class="meta">4 anúncios ativos · 4 dias no ar</div></div><span class="nota">41,8</span></li>
+          <li><span class="pos">#5</span><div><div class="nome">Oferta E <i>R$ 29,90/mês</i></div><div class="barra-n"><u data-n="40.8"></u></div><div class="meta">4 anúncios ativos · 19 dias no ar</div></div><span class="nota">40,8</span></li>
+        </ol>
+        <div class="nota-rodape">5 de 17 ofertas. A nota combina volume de anúncios, tempo no ar e renovação de criativos. São sinais indiretos: a Meta não mostra gasto nem vendas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARAÇÃO -->
+<section>
+  <div class="dentro">
+    <div class="cabeca sobe">
+      <span class="tag">// A diferença</span>
+      <h2>O trabalho é o mesmo.<br>Quem faz é que muda.</h2>
+    </div>
+    <div class="versus">
+      <div class="lado a sobe"><h3>Fazendo sozinho</h3><ul>
+        <li>Dias garimpando oferta e adivinhando o que está escalando</li>
+        <li>Produto, copy, página e criativo: cada um trava em um ofício diferente</li>
+        <li>Sobe no palpite e descobre o erro depois de gastar</li>
+        <li>Página diz um preço, anúncio diz outro, checkout diz um terceiro</li>
+        <li>Cada ajuste vira uma semana de retrabalho</li>
+      </ul></div>
+      <div class="lado b sobe"><h3>Com a Fábrica de Ofertas</h3><ul>
+        <li>Parte de ofertas que já estão rodando, com os sinais de escala na mão</li>
+        <li>Um agente para cada função, do produto à campanha</li>
+        <li>Revisão de compliance antes do primeiro real em anúncio</li>
+        <li>Preço, bumps e números saem de uma fonte só e batem em tudo</li>
+        <li>Pediu no chat, o agente refaz</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section style="padding-top:0">
+  <div class="dentro">
+    <div class="cabeca sobe">
+      <span class="tag">// Como funciona</span>
+      <h2>Do zero à oferta montada</h2>
+    </div>
+    <div class="passos">
+      <div class="passo sobe"><h3>Você instala</h3><p>Os agentes entram no seu Claude com um guia passo a passo. Sem código.</p></div>
+      <div class="passo sobe"><h3>Você pede</h3><p>Diz o que quer vender e responde a algumas perguntas rápidas.</p></div>
+      <div class="passo sobe"><h3>O time trabalha</h3><p>Sete agentes em sequência, cada um entregando a sua parte.</p></div>
+      <div class="passo sobe"><h3>Você aprova</h3><p>Revisa, publica e roda. Nada vai ao ar sem o seu ok.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- OFERTA -->
+<section class="oferta" id="oferta">
+  <div class="brilho"></div>
+  <div class="dentro">
+    <div class="caixa sobe">
+      <div>
+        <span class="tag">// Fábrica de Ofertas</span>
+        <h2>O time completo no seu Claude</h2>
+        <ul class="itens">
+          <li>7 agentes de IA especialistas<small>Spy, Oferta, Produto, Copy, Funil, Criativos e Tráfego</small></li>
+          <li>Revisão de compliance embutida<small>checagem de promessa, números e política de anúncios</small></li>
+          <li>Instalação guiada, para Windows e Mac<small>passo a passo para quem nunca usou</small></li>
+          <li>Uso ilimitado<small>rode quantas ofertas quiser, em qualquer nicho digital</small></li>
+          <!-- BÔNUS: adicione aqui quando definir (ex.: oferta pronta, grupo, aulas) -->
+        </ul>
+      </div>
+      <div>
+        <div class="preco">
+          <div class="de" id="ancora" hidden></div>
+          <div class="por"><small>R$</small><span class="v-preco">97</span></div>
+          <div class="cond">Pagamento único · acesso imediato</div>
+        </div>
+        <a class="botao comprar" id="comprar" href="#">Quero meus 7 agentes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p class="sob">Pix ou cartão · você recebe o acesso por e-mail</p>
+        <p class="req"><b>Para usar:</b> computador, plano pago do Claude (Pro ou Max) e Chrome ou Edge. A assinatura do Claude é à parte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARA QUEM -->
+<section style="padding-top:0">
+  <div class="dentro">
+    <div class="duas">
+      <div class="lado b sobe"><h3>É para você se</h3><ul>
+        <li>quer montar e testar ofertas low ticket sem depender de equipe</li>
+        <li>já opera no digital e quer testar mais ofertas em menos tempo</li>
+        <li>aceita revisar, aprovar e ajustar o que o time entrega</li>
+      </ul></div>
+      <div class="lado a sobe"><h3>Não é para você se</h3><ul>
+        <li>procura dinheiro sem trabalho ou resultado garantido</li>
+        <li>quer copiar a oferta de alguém igualzinha</li>
+        <li>não tem verba nenhuma para anunciar</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERGUNTAS -->
+<section style="padding-top:0">
+  <div class="dentro estreita">
+    <div class="cabeca sobe"><span class="tag">// Dúvidas</span><h2>Perguntas frequentes</h2></div>
+    <details><summary>Preciso saber programar?</summary><p>Não. Você instala seguindo o guia e conversa com os agentes em português, como em um chat.</p></details>
+    <details><summary>O que eu preciso ter para usar?</summary><p>Um computador (Windows ou Mac), um plano pago do Claude (Pro ou Max) e o Chrome ou o Edge instalado. A assinatura do Claude é contratada à parte.</p></details>
+    <details><summary>Funciona para o meu nicho?</summary><p>Funciona para produto digital de ticket baixo: e-book, guia, apostila, planilha, curso de entrada. Em temas de saúde e dinheiro os agentes seguram mais as promessas, porque é onde as contas de anúncio caem.</p></details>
+    <details><summary>Já tenho um produto. Serve para mim?</summary><p>Serve. O agente de Produto trabalha a partir do que você já tem, e o resto do time monta oferta, copy, funil, criativos e campanha em volta dele.</p></details>
+    <details><summary>Os agentes publicam e gastam por mim?</summary><p>Não. Eles deixam tudo pronto. Publicar a página, cadastrar no checkout e ligar a campanha acontece na sua conta, com o seu ok.</p></details>
+    <details><summary>A IA não inventa promessa ou depoimento?</summary><p>Os agentes trabalham com regras fixas: não prometem renda nem resultado de saúde, não inventam depoimento e modelam a estrutura das ofertas sem copiar texto ou imagem. No fim, a revisão de compliance confere tudo.</p></details>
+    <details><summary>Isso garante que a minha oferta venda?</summary><p>Não. Nenhuma ferramenta garante. O time tira do caminho o trabalho de montar a operação. O resultado depende da oferta, do público, dos criativos e da verba.</p></details>
+  </div>
+</section>
+
+<!-- FECHAMENTO -->
+<section class="fim" style="padding-top:20px">
+  <div class="dentro estreita sobe">
+    <img class="fim-time" src="midia/time.png" alt="Os 7 agentes da Fábrica de Ofertas" loading="lazy" onerror="this.remove()">
+    <h2>Sua próxima oferta pode começar com uma frase</h2>
+    <p class="lead">Sete agentes de IA, do achado da oferta à campanha montada.</p>
+    <div class="cta"><a class="botao" href="#oferta"><span>Quero meus 7 agentes · R$&nbsp;<span class="v-preco">97</span></span></a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="dentro">
+    <p>Fábrica de Ofertas é um produto independente. Não é afiliado, patrocinado nem endossado pela Anthropic ou pela Meta. Claude é marca da Anthropic.</p>
+    <p>Este produto não garante vendas nem resultado financeiro. O uso do Claude exige assinatura própria.</p>
+    <p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Política de privacidade</a> · <a id="suporte" href="#">Suporte</a></p>
+    <p>© <span id="ano"></span> Fábrica de Ofertas</p>
+  </div>
+</footer>
+
+<script>
+/* CONFIG · preencha antes de publicar */
+var CONFIG = {
+  checkoutUrl: "",      // link do checkout
+  pixelId: "",          // ID do Pixel da Meta
+  suporteEmail: "",     // e-mail de suporte
+  produto: "Fábrica de Ofertas",
+  preco: 97,            // PREÇO PROVISÓRIO: troque aqui e muda na página inteira
+  ancora: 0             // "de R$ X": só preencha se houver base real para o valor cheio
+};
+
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var todos = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  $('#ano').textContent = new Date().getFullYear();
+  todos('.v-preco').forEach(function (e) { e.textContent = String(CONFIG.preco).replace('.', ','); });
+  if (CONFIG.ancora) { $('#ancora').textContent = 'de R$ ' + CONFIG.ancora; $('#ancora').hidden = false; }
+  if (CONFIG.suporteEmail) $('#suporte').href = 'mailto:' + CONFIG.suporteEmail;
+
+  // Vídeo: se o arquivo não existir, entra a imagem do time (ou nada)
+  var palco = $('#palco'), video = palco.querySelector('video');
+  function semVideo() { palco.setAttribute('data-sem-video', ''); }
+  palco.querySelector('source').addEventListener('error', semVideo);
+  video.addEventListener('error', semVideo);
+  video.addEventListener('loadeddata', function () { palco.removeAttribute('data-sem-video'); });
+  if (video.networkState === 3) semVideo();
+
+  // Faixa em movimento
+  var palavras = ['Spy', 'Oferta', 'Produto', 'Copy', 'Funil', 'Criativos', 'Tráfego', 'Compliance'];
+  var html = palavras.map(function (p, i) { return '<span>' + (i < 7 ? 'AG-0' + (i + 1) + ' · ' : '') + p + '</span>'; }).join('');
+  $('#trilho').innerHTML = html + html + html + html;
+
+  // Checkout com as UTMs e o fbclid que vieram do anúncio
+  var comprar = $('#comprar');
+  if (CONFIG.checkoutUrl) {
+    try {
+      var destino = new URL(CONFIG.checkoutUrl);
+      new URLSearchParams(location.search).forEach(function (v, k) {
+        if (/^utm_|^fbclid$|^src$|^sck$/.test(k)) destino.searchParams.set(k, v);
+      });
+      comprar.href = destino.toString();
+    } catch (e) { comprar.href = CONFIG.checkoutUrl; }
+  } else {
+    comprar.addEventListener('click', function (e) { e.preventDefault(); alert('O link do checkout ainda não foi configurado.'); });
+  }
+
+  if (CONFIG.pixelId) {
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', CONFIG.pixelId);
+    fbq('track', 'PageView');
+    fbq('track', 'ViewContent', { content_name: CONFIG.produto, value: CONFIG.preco, currency: 'BRL' });
+    comprar.addEventListener('click', function () { fbq('track', 'InitiateCheckout', { content_name: CONFIG.produto, value: CONFIG.preco, currency: 'BRL' }); });
+  }
+
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Entrada suave dos blocos (uma vez, sem mexer na rolagem)
+  var blocos = todos('.sobe');
+  if (calmo || !('IntersectionObserver' in window)) blocos.forEach(function (b) { b.classList.add('visto'); });
+  else {
+    var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    blocos.forEach(function (b) { obs.observe(b); });
+  }
+
+  // Barras do ranking
+  function encher() { todos('#ranking .barra-n u').forEach(function (u) { u.style.width = u.getAttribute('data-n') + '%'; }); }
+  if (calmo || !('IntersectionObserver' in window)) encher();
+  else { var o2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { encher(); o2.disconnect(); } }, { threshold: .25 }); o2.observe($('#ranking')); }
+
+  // Luz que percorre a linha de produção
+  var cards = todos('#lista-agentes .ag');
+  if (!calmo) { var c = 0; setInterval(function () { cards.forEach(function (x) { x.classList.remove('ativo'); }); cards[c % cards.length].classList.add('ativo'); c++; }, 1500); }
+
+  // Demonstração do pedido
+  var pedido = 'Quero vender um guia de marmitas fit para quem treina.';
+  var digitado = $('#digitado'), linhas = todos('#linhas li'), pronto = $('#pronto');
+  if (calmo) { digitado.textContent = pedido; linhas.forEach(function (l) { l.className = 'feito'; }); pronto.classList.add('on'); $('#cursor').style.display = 'none'; return; }
+  function rodar() {
+    digitado.textContent = ''; pronto.classList.remove('on'); linhas.forEach(function (l) { l.className = ''; });
+    var i = 0;
+    (function digita() { if (i <= pedido.length) { digitado.textContent = pedido.slice(0, i++); setTimeout(digita, 34); } else setTimeout(function () { passo(0); }, 500); })();
+  }
+  function passo(n) {
+    if (n > 0) linhas[n - 1].className = 'feito';
+    if (n >= linhas.length) { pronto.classList.add('on'); setTimeout(rodar, 4500); return; }
+    linhas[n].className = 'rodando';
+    setTimeout(function () { passo(n + 1); }, 900);
+  }
+  rodar();
+})();
+</script>
+</body>
+</html>
