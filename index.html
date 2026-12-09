@@ -361,43 +361,6 @@
   </div>
 </section>
 
-<!-- SAÍDA REAL -->
-<section style="padding-top:20px">
-  <div class="dentro">
-    <div class="cabeca sobe">
-      <span class="tag">// Saída real · AG-01 Spy</span>
-      <h2>O que o Spy trouxe<br>em uma rodada</h2>
-      <p class="lead">Nicho testado: receitas para airfryer. Coleta feita em 07/12/2026 na Biblioteca de Anúncios da Meta. Os nomes das ofertas foram ocultados aqui.</p>
-    </div>
-    <div class="saida-grade">
-      <div class="sobe">
-        <div class="stats">
-          <div class="stat"><b>17</b><span>ofertas ativas encontradas e ranqueadas</span></div>
-          <div class="stat"><b>389</b><span>dias no ar: a operação mais antiga do nicho</span></div>
-          <div class="stat"><b>8</b><span>destinos novos anunciando nos últimos 7 dias</span></div>
-          <div class="stat"><b style="font-size:25px; white-space:nowrap; padding-top:7px">R$ 10 a 38</b><span>faixa de preço das páginas abertas</span></div>
-        </div>
-        <div class="brecha">
-          <span class="tag">A brecha, segundo o agente</span>
-          <p>Não há espaço em preço nem em quantidade. O espaço está em mostrar o produto por dentro na página, coisa que nenhuma das campeãs faz.</p>
-          <small>Quando não existe brecha clara, ele também diz. Melhor saber antes de produzir.</small>
-        </div>
-      </div>
-      <div class="painel sobe" id="ranking">
-        <div class="barra"><i></i><i></i><i></i><span>ranking · nota de 0 a 100</span></div>
-        <ol class="rk">
-          <li><span class="pos">#1</span><div><div class="nome">Oferta A <i>R$ 10 a 18</i></div><div class="barra-n"><u data-n="85.7"></u></div><div class="meta">37 anúncios ativos · 151 dias no ar</div></div><span class="nota">85,7</span></li>
-          <li><span class="pos">#2</span><div><div class="nome">Oferta B <i>R$ 29,84</i></div><div class="barra-n"><u data-n="78.2"></u></div><div class="meta">~150 anúncios ativos · 389 dias no ar</div></div><span class="nota">78,2</span></li>
-          <li><span class="pos">#3</span><div><div class="nome">Oferta C <i>R$ 16 a 37,90</i></div><div class="barra-n"><u data-n="52.6"></u></div><div class="meta">12 anúncios ativos · 96 dias no ar</div></div><span class="nota">52,6</span></li>
-          <li><span class="pos">#4</span><div><div class="nome">Oferta D <i>R$ 19</i></div><div class="barra-n"><u data-n="41.8"></u></div><div class="meta">4 anúncios ativos · 4 dias no ar</div></div><span class="nota">41,8</span></li>
-          <li><span class="pos">#5</span><div><div class="nome">Oferta E <i>R$ 29,90/mês</i></div><div class="barra-n"><u data-n="40.8"></u></div><div class="meta">4 anúncios ativos · 19 dias no ar</div></div><span class="nota">40,8</span></li>
-        </ol>
-        <div class="nota-rodape">5 de 17 ofertas. A nota combina volume de anúncios, tempo no ar e renovação de criativos. São sinais indiretos: a Meta não mostra gasto nem vendas.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- COMPARAÇÃO -->
 <section>
   <div class="dentro">
@@ -609,10 +572,6 @@ var CONFIG = {
     blocos.forEach(function (b) { obs.observe(b); });
   }
 
-  // Barras do ranking
-  function encher() { todos('#ranking .barra-n u').forEach(function (u) { u.style.width = u.getAttribute('data-n') + '%'; }); }
-  if (calmo || !('IntersectionObserver' in window)) encher();
-  else { var o2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { encher(); o2.disconnect(); } }, { threshold: .25 }); o2.observe($('#ranking')); }
 
   // Luz que percorre a linha de produção
   var cards = todos('#lista-agentes .ag');
