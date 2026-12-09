@@ -87,6 +87,17 @@
   .telefone { position: relative; width: min(310px, 80vw); aspect-ratio: 9 / 16; background: #000; border-radius: 34px; border: 7px solid #20263A; box-shadow: 0 0 0 1px #000, 0 40px 90px rgba(0,0,0,.6), 0 0 120px -20px rgba(255,122,26,.55); overflow: hidden; }
   .telefone video { width: 100%; height: 100%; object-fit: cover; }
   .palco[data-sem-video] .telefone { display: none; }
+
+  /* Trava da VSL: até o vídeo acabar, só o topo e o vídeo aparecem */
+  .liberar { display: none; width: min(310px, 80vw); margin-top: 18px; text-align: center; }
+  .liberar .botao { animation: pulsa 1.6s ease-in-out infinite; }
+  .liberar p { font-size: 14px; color: var(--apagado); margin: 10px 0 0; }
+  @keyframes pulsa { 50% { transform: scale(1.03); } }
+  body.travada .liberar.on { display: block; }
+  body.travada .hero .cta, body.travada .hero .pontos, body.travada .hero .faixa,
+  body.travada main > *:not(.hero), body.travada section:not(.hero) { display: none !important; }
+  body.travada .aviso-trava { display: block; }
+  .aviso-trava { display: none; font-size: 14px; color: var(--apagado); margin-top: 12px; width: min(310px, 80vw); text-align: center; }
   .time-img { display: none; width: 100%; max-width: 560px; filter: drop-shadow(0 30px 60px rgba(0,0,0,.6)); }
   .palco[data-sem-video] .time-img { display: block; }
 
@@ -278,7 +289,7 @@
       <h1>Sua operação low ticket, tocada por <span class="lar">7 agentes de IA</span></h1>
       <p class="lead">Você diz o que quer vender. Eles acham a oferta que já roda, criam o produto, escrevem a copy, montam o funil, os criativos e a campanha. Você revisa e aprova.</p>
       <div class="cta">
-        <a class="botao" href="#oferta"><span>Quero meus 7 agentes · R$&nbsp;<span class="v-preco">97</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="botao" href="#oferta"><span>Quero meus 7 agentes</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p class="sob">Pagamento único · Pix ou cartão · acesso imediato</p>
       </div>
       <ul class="pontos">
@@ -290,6 +301,11 @@
     </div>
     <div class="palco" id="palco">
       <div class="telefone"><video controls playsinline preload="metadata" poster="midia/capa.jpg"><source src="midia/vsl.mp4" type="video/mp4"></video></div>
+      <p class="aviso-trava">Assista até o fim para liberar a oferta.</p>
+      <div class="liberar" id="liberar">
+        <a class="botao" href="#oferta" id="btn-liberar"><span>Quero comprar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <p>Toque para ver a oferta completa</p>
+      </div>
       <img class="time-img" src="midia/time.png" alt="Os 7 agentes da Fábrica de Ofertas" onerror="this.remove()">
     </div>
   </div>
@@ -443,7 +459,7 @@
       <div>
         <div class="preco">
           <div class="de" id="ancora" hidden></div>
-          <div class="por"><small>R$</small><span class="v-preco">97</span></div>
+          <div class="por"><small>R$</small><span class="v-preco">47</span></div>
           <div class="cond">Pagamento único · acesso imediato</div>
         </div>
         <a class="botao comprar" id="comprar" href="#">Quero meus 7 agentes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -492,7 +508,7 @@
     <img class="fim-time" src="midia/time.png" alt="Os 7 agentes da Fábrica de Ofertas" loading="lazy" onerror="this.remove()">
     <h2>Sua próxima oferta pode começar com uma frase</h2>
     <p class="lead">Sete agentes de IA, do achado da oferta à campanha montada.</p>
-    <div class="cta"><a class="botao" href="#oferta"><span>Quero meus 7 agentes · R$&nbsp;<span class="v-preco">97</span></span></a></div>
+    <div class="cta"><a class="botao" href="#oferta"><span>Quero meus 7 agentes</span></a></div>
   </div>
 </section>
 
@@ -512,7 +528,7 @@ var CONFIG = {
   pixelId: "",          // ID do Pixel da Meta
   suporteEmail: "",     // e-mail de suporte
   produto: "Fábrica de Ofertas",
-  preco: 97,            // PREÇO PROVISÓRIO: troque aqui e muda na página inteira
+  preco: 47,            // preço de teste (09/12): troque aqui e muda na oferta e no Pixel
   ancora: 0             // "de R$ X": só preencha se houver base real para o valor cheio
 };
 
@@ -530,6 +546,30 @@ var CONFIG = {
   palco.querySelector('source').addEventListener('error', semVideo);
   video.addEventListener('error', semVideo);
   video.addEventListener('loadeddata', function () { palco.removeAttribute('data-sem-video'); });
+
+  // Trava da VSL: a página abre quando o vídeo acaba e a pessoa toca no botão.
+  // Quem já liberou uma vez (ou chega com ?abrir na URL) vê tudo direto.
+  var CHAVE = 'fabrica-liberada';
+  function jaLiberou() { try { return localStorage.getItem(CHAVE) === '1'; } catch (e) { return false; } }
+  function abrir(irParaOferta) {
+    document.body.classList.remove('travada');
+    try { localStorage.setItem(CHAVE, '1'); } catch (e) {}
+    // pulo direto (sem rolagem suave): a página acabou de aparecer e as imagens mudam a altura no caminho
+    if (irParaOferta) {
+      var ir = function () { var y = $('#oferta').getBoundingClientRect().top + window.pageYOffset - 10; window.scrollTo({ top: y, behavior: 'instant' }); };
+      setTimeout(ir, 30); setTimeout(ir, 450); setTimeout(ir, 1200);
+    }
+  }
+  function mostrarBotao() { $('#liberar').classList.add('on'); $('.aviso-trava') && ($('.aviso-trava').style.display = 'none'); }
+  if (!jaLiberou() && !/[?&]abrir\b/.test(location.search)) {
+    document.body.classList.add('travada');
+    video.addEventListener('ended', mostrarBotao);
+    video.addEventListener('timeupdate', function () { if (video.duration && video.currentTime >= video.duration - 1.5) mostrarBotao(); });
+    // sem vídeo não tem trava
+    palco.querySelector('source').addEventListener('error', function () { abrir(false); });
+    video.addEventListener('error', function () { abrir(false); });
+    $('#btn-liberar').addEventListener('click', function (e) { e.preventDefault(); abrir(true); });
+  }
   if (video.networkState === 3) semVideo();
 
   // Faixa em movimento
