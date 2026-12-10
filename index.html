@@ -85,7 +85,22 @@
 
   .palco { position: relative; display: grid; place-items: center; }
   .telefone { position: relative; width: min(310px, 80vw); aspect-ratio: 9 / 16; background: #000; border-radius: 34px; border: 7px solid #20263A; box-shadow: 0 0 0 1px #000, 0 40px 90px rgba(0,0,0,.6), 0 0 120px -20px rgba(255,122,26,.55); overflow: hidden; }
-  .telefone video { width: 100%; height: 100%; object-fit: cover; }
+  .telefone video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+  .ouvir { position: absolute; inset: auto 14px 50% 14px; transform: translateY(50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 14px; border: 0; border-radius: 18px; background: rgba(255,122,26,.94); color: #160E05; font-family: var(--titulo); cursor: pointer; box-shadow: 0 16px 40px rgba(0,0,0,.45); animation: pulsa 1.6s ease-in-out infinite; }
+  .ouvir svg { width: 40px; height: 40px; }
+  .ouvir span { font-size: 14px; font-weight: 700; }
+  .ouvir b { font-size: 21px; font-weight: 800; }
+  .ouvir[hidden] { display: none; }
+  .retomar { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px; background: rgba(8,10,15,.86); text-align: center; }
+  .retomar[hidden] { display: none; }
+  .retomar p { font-family: var(--titulo); font-weight: 700; font-size: 18px; margin: 0 0 8px; }
+  .retomar button { border: 0; border-radius: 12px; padding: 14px; font-family: var(--titulo); font-weight: 800; font-size: 16px; background: var(--laranja); color: #160E05; cursor: pointer; }
+  .retomar button.sec { background: transparent; color: var(--suave); border: 1.5px solid rgba(255,255,255,.25); }
+  .pausado { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(8,10,15,.55); pointer-events: none; font-family: var(--titulo); font-weight: 700; }
+  .pausado[hidden] { display: none; }
+  .pausado b { width: 74px; height: 74px; border-radius: 50%; background: var(--laranja); color: #160E05; display: grid; place-items: center; font-size: 28px; padding-left: 5px; }
+  .barra-vsl { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: rgba(255,255,255,.12); pointer-events: none; }
+  .barra-vsl i { display: block; height: 100%; width: 0; background: var(--laranja); transition: width .4s linear; }
   .palco[data-sem-video] .telefone { display: none; }
 
   /* Trava da VSL: até o vídeo acabar, só o topo e o vídeo aparecem */
@@ -300,11 +315,17 @@
       </ul>
     </div>
     <div class="palco" id="palco">
-      <div class="telefone"><video controls playsinline preload="metadata" poster="midia/capa.jpg"><source src="midia/vsl.mp4" type="video/mp4"></video></div>
-      <p class="aviso-trava">Assista até o fim para liberar a oferta.</p>
+      <div class="telefone" id="telefone">
+        <video playsinline muted autoplay preload="auto" poster="midia/capa.jpg" disablepictureinpicture controlslist="nodownload noplaybackrate"><source src="midia/vsl.mp4" type="video/mp4"></video>
+        <button class="ouvir" id="ouvir" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Seu vídeo já começou</span><b>Toque para ouvir</b></button>
+        <div class="retomar" id="retomar" hidden><p>Você já começou a assistir este vídeo</p><button type="button" id="continuar">Continuar assistindo</button><button type="button" id="do-inicio" class="sec">Assistir do início</button></div>
+        <div class="pausado" id="pausado" hidden><b>▶</b><span>Toque para continuar</span></div>
+        <div class="barra-vsl"><i id="progresso"></i></div>
+      </div>
+      <p class="aviso-trava">Assista até o fim para liberar a página completa.</p>
       <div class="liberar" id="liberar">
         <a class="botao" href="#oferta" id="btn-liberar"><span>Quero comprar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <p>Toque para ver a oferta completa</p>
+        <p>Toque para liberar a página completa</p>
       </div>
       <img class="time-img" src="midia/time.png" alt="Os 7 agentes da Fábrica de Ofertas" onerror="this.remove()">
     </div>
@@ -492,7 +513,8 @@ var CONFIG = {
   suporteEmail: "",     // e-mail de suporte
   produto: "Fábrica de Ofertas",
   preco: 47,            // preço de teste (09/12): troque aqui e muda na oferta e no Pixel
-  ancora: 0             // "de R$ X": só preencha se houver base real para o valor cheio
+  ancora: 0,            // "de R$ X": só preencha se houver base real para o valor cheio
+  vslBotaoEm: 0         // segundo da VSL em que aparece o botão (0 = no fim do vídeo)
 };
 
 (function () {
@@ -510,27 +532,61 @@ var CONFIG = {
   video.addEventListener('error', semVideo);
   video.addEventListener('loadeddata', function () { palco.removeAttribute('data-sem-video'); });
 
-  // Trava da VSL: a página abre quando o vídeo acaba e a pessoa toca no botão.
-  // Quem já liberou uma vez (ou chega com ?abrir na URL) vê tudo direto.
-  var CHAVE = 'fabrica-liberada';
+  // VSL sem pular: sem controles, toca mudo até a pessoa tocar para ouvir, barra de progresso
+  // que anda mais rápido no começo, retoma de onde parou e não deixa avançar o vídeo.
+  // O botão aparece em CONFIG.vslBotaoEm segundos (0 = no fim). Tocar nele libera a página
+  // inteira e leva para a primeira seção depois do vídeo (não pula direto para a oferta).
+  var CHAVE = 'fabrica-liberada', CHAVE_T = 'fabrica-vsl-tempo';
+  var ouvir = $('#ouvir'), retomar = $('#retomar'), pausado = $('#pausado'), barra = $('#progresso');
+  var comSom = false, maxVisto = 0;
+  function guardado() { try { return parseFloat(localStorage.getItem(CHAVE_T)) || 0; } catch (e) { return 0; } }
+  function guarda(t) { try { localStorage.setItem(CHAVE_T, String(Math.floor(t))); } catch (e) {} }
   function jaLiberou() { try { return localStorage.getItem(CHAVE) === '1'; } catch (e) { return false; } }
-  function abrir(irParaOferta) {
+  function abrir(rolar) {
     document.body.classList.remove('travada');
     try { localStorage.setItem(CHAVE, '1'); } catch (e) {}
-    // pulo direto (sem rolagem suave): a página acabou de aparecer e as imagens mudam a altura no caminho
-    if (irParaOferta) {
-      var ir = function () { var y = $('#oferta').getBoundingClientRect().top + window.pageYOffset - 10; window.scrollTo({ top: y, behavior: 'instant' }); };
-      setTimeout(ir, 30); setTimeout(ir, 450); setTimeout(ir, 1200);
+    if (rolar) {
+      var ir = function () { var y = $('#agentes').getBoundingClientRect().top + window.pageYOffset - 10; window.scrollTo({ top: y, behavior: 'instant' }); };
+      setTimeout(ir, 30); setTimeout(ir, 450);
     }
   }
-  function mostrarBotao() { $('#liberar').classList.add('on'); $('.aviso-trava') && ($('.aviso-trava').style.display = 'none'); }
+  function mostrarBotao() { $('#liberar').classList.add('on'); var a = $('.aviso-trava'); if (a) a.style.display = 'none'; }
+  function tocarComSom(desde) {
+    comSom = true; ouvir.hidden = true; retomar.hidden = true;
+    video.currentTime = desde; maxVisto = desde; video.muted = false;
+    var pr = video.play(); if (pr && pr.catch) pr.catch(function () {});
+  }
+  ouvir.addEventListener('click', function () { tocarComSom(0); });
+  $('#continuar').addEventListener('click', function () { tocarComSom(guardado()); });
+  $('#do-inicio').addEventListener('click', function () { tocarComSom(0); });
+  video.addEventListener('click', function () {
+    if (!comSom) { tocarComSom(0); return; }
+    if (video.paused) { video.play(); pausado.hidden = true; } else { video.pause(); pausado.hidden = false; }
+  });
+  video.addEventListener('timeupdate', function () {
+    if (!comSom) return;
+    if (video.currentTime > maxVisto) maxVisto = video.currentTime;
+    if (video.duration) {
+      var x = video.currentTime / video.duration;
+      barra.style.width = (100 * (1 - Math.pow(1 - x, 2))).toFixed(1) + '%';
+      var em = CONFIG.vslBotaoEm > 0 ? CONFIG.vslBotaoEm : video.duration - 1.5;
+      if (video.currentTime >= em) mostrarBotao();
+    }
+    if (Math.floor(video.currentTime) % 3 === 0) guarda(video.currentTime);
+  });
+  // ninguém avança o vídeo além do que já assistiu
+  video.addEventListener('seeking', function () { if (comSom && video.currentTime > maxVisto + 1) video.currentTime = maxVisto; });
+  video.addEventListener('ended', function () { mostrarBotao(); guarda(0); barra.style.width = '100%'; });
+  // a prévia muda fica em volta dos primeiros segundos
+  video.addEventListener('timeupdate', function () { if (!comSom && video.currentTime > 12) video.currentTime = 0; });
+  if (guardado() > 5) { ouvir.hidden = true; retomar.hidden = false; }
+
   if (!jaLiberou() && !/[?&]abrir\b/.test(location.search)) {
     document.body.classList.add('travada');
-    video.addEventListener('ended', mostrarBotao);
-    video.addEventListener('timeupdate', function () { if (video.duration && video.currentTime >= video.duration - 1.5) mostrarBotao(); });
-    // sem vídeo não tem trava
     palco.querySelector('source').addEventListener('error', function () { abrir(false); });
     video.addEventListener('error', function () { abrir(false); });
+    $('#btn-liberar').addEventListener('click', function (e) { e.preventDefault(); abrir(true); });
+  } else {
     $('#btn-liberar').addEventListener('click', function (e) { e.preventDefault(); abrir(true); });
   }
   if (video.networkState === 3) semVideo();
