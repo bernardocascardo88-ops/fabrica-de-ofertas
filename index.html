@@ -317,7 +317,7 @@
     </div>
     <div class="palco" id="palco">
       <div class="telefone" id="telefone">
-        <video playsinline muted autoplay preload="auto" poster="midia/capa.jpg" disablepictureinpicture controlslist="nodownload noplaybackrate"><source src="midia/vsl.mp4" type="video/mp4"></video>
+        <video playsinline muted autoplay preload="auto" poster="midia/capa.jpg" disablepictureinpicture controlslist="nodownload noplaybackrate"><source src="midia/vsl.mp4?v=3" type="video/mp4"></video>
         <button class="ouvir" id="ouvir" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>Seu vídeo já começou</span><b>Toque para ouvir</b></button>
         <div class="retomar" id="retomar" hidden><p>Você já começou a assistir este vídeo</p><button type="button" id="continuar">Continuar assistindo</button><button type="button" id="do-inicio" class="sec">Assistir do início</button></div>
         <div class="pausado" id="pausado" hidden><b>▶</b><span>Toque para continuar</span></div>
@@ -515,7 +515,7 @@ var CONFIG = {
   produto: "Fábrica de Ofertas",
   preco: 47,            // preço de teste (09/12): troque aqui e muda na oferta e no Pixel
   ancora: 0,            // "de R$ X": só preencha se houver base real para o valor cheio
-  vslBotaoEm: 0         // segundo da VSL em que aparece o botão (0 = no fim do vídeo)
+  vslBotaoEm: 134.2     // segundo da VSL em que aparece o botão (0 = no fim do vídeo); VSL v3
 };
 
 (function () {
